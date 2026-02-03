@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package auth;
+
+import "common.proto";
+
+// --- Definición de Mensajes (Request/Response) ---
+
+message LoginRequest {
+    string email = 1;
+    string password = 2;
+}
+
+message RegisterRequest {
+    string email = 1;
+    string password = 2;
+    string username = 3;
+}
+
+// El objeto Usuario que viajará por la red
+message UserResponse {
+    int32 id = 1;
+    string email = 2;
+    string username = 3;
+    bool is_active = 4;
+}
+
+message AuthResponse {
+    string token = 1;       // JWT Token
+    UserResponse user = 2;  // Datos del usuario
+}
+
+message VerifyTokenRequest {
+    string token = 1;
+}
+
+// --- Definición del Servicio ---
+
+service AuthService {
+    // Autenticación
+    rpc Register (RegisterRequest) returns (AuthResponse);
+    rpc Login (LoginRequest) returns (AuthResponse);
+    
+    // Validación (Para que el Gateway o otros servicios sepan si un token es real)
+    rpc VerifyToken (VerifyTokenRequest) returns (UserResponse);
+}

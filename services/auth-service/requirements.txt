@@ -1,0 +1,19 @@
+# --- Core Web Framework ---
+Django>=5.1,<6.0
+djangorestframework
+
+# --- gRPC ---
+grpcio>=1.60.0
+grpcio-tools>=1.60.0
+
+# --- Database ---
+# Usamos psycopg (v3) en lugar de psycopg2 por mejor soporte y rendimiento
+psycopg[binary]>=3.1.0
+
+# --- Configuration & Utils ---
+python-dotenv
+django-cors-headers
+
+# --- Pydantic (Para validar datos en el Gateway o Servicios) ---
+pydantic>=2.0
+pydantic-settings

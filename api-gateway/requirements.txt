@@ -1,0 +1,8 @@
+fastapi>=0.104.0
+uvicorn[standard]
+grpcio>=1.60.0
+grpcio-tools>=1.60.0
+pydantic
+pydantic-settings
+python-dotenv
+requests

@@ -1,0 +1,89 @@
+services:
+  # 1. Base de Datos Auth
+  db-auth:
+    image: postgres:16-alpine
+    container_name: ms-db-auth
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: auth_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Auth Service
+  auth-service:
+    build:
+      context: .                              # <--- NECESARIO para ver la carpeta proto/
+      dockerfile: services/auth-service/Dockerfile
+    container_name: ms-auth-service
+    command: sh -c "python manage.py migrate && python project/rpc/server.py"
+    environment:
+      DB_HOST: db-auth
+      DB_NAME: auth_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DJANGO_SECRET_KEY: "clave-secreta-prod"
+    depends_on:
+      db-auth:
+        condition: service_healthy
+    ports:
+      - "50051:50051"
+
+  # 3. API Gateway
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: ms-api-gateway
+    environment:
+      AUTH_SERVICE_HOST: auth-service
+      AUTH_SERVICE_PORT: 50051
+      INVENTORY_SERVICE_HOST: inventory-service    # <--- Agregado para el futuro
+      INVENTORY_SERVICE_PORT: 50052
+    depends_on:
+      - auth-service
+    ports:
+      - "8000:8000"
+
+  # 4. Base de Datos Inventario
+  db-inventory:
+    image: postgres:16-alpine
+    container_name: ms-db-inventory
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: inventory_db
+    volumes:
+      - pgdata_inventory:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 5. Servicio de Inventario
+  inventory-service:
+    build:
+      context: .
+      dockerfile: services/inventory-service/Dockerfile
+    container_name: ms-inventory-service
+    command: sh -c "python manage.py migrate && python project/rpc/server.py"
+    environment:
+      DB_HOST: db-inventory
+      DB_NAME: inventory_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    depends_on:
+      db-inventory:
+        condition: service_healthy
+    ports:
+      - "50052:50052"
+
+volumes:
+  pgdata:
+  pgdata_inventory:

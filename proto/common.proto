@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package common;
+
+// Mensaje vacío para cuando una petición no necesita parámetros
+// (Aunque existe google.protobuf.Empty, crear el nuestro a veces facilita ciertos wrappers)
+message Empty {
+}
+
+// Mensaje genérico para respuestas que no devuelven un objeto específico
+message ActionResponse {
+    bool success = 1;
+    string message = 2;
+}
